@@ -67,5 +67,3 @@ if st.button("Проверить надежность"):
             if text_input:
                 st.write(f"Правдивость текста: {prob_news:.2f}")
                 st.write(f"Стиль текста: {style_score:.2f}")
-st.markdown("---")
-st.markdown("👉 **[Нажмите сюда, чтобы открыть приложение в полном окне](https://colab.research.google.com/)**")
