@@ -35,9 +35,27 @@ if st.button("Проверить надежность"):
         prob_url = 1.0 - model_url.predict_proba(url_feats)[0][1]
         
         prob_news = 0.5 
-        if text_input:
-            text_vec = vectorizer.transform([text_input])
-            prob_news = 1.0 - model_news.predict_proba(text_vec)[0][1]
+if text_input:
+    has_cyrillic = bool(re.search('[а-яА-Я]', text_input))
+    
+    if has_cyrillic:
+        russian_fake_words = ["шок", "срочно", "вы не поверите", "жми", "тайна", "сенсация", "разоблачение"]
+        russian_real_words = ["согласно", "сообщил", "заявил", "официально", "по данным", "мид", "суд", "минздрав"]
+        
+        text_lower = text_input.lower()
+        
+        bad_count = sum(1 for word in russian_fake_words if word in text_lower)
+        good_count = sum(1 for word in russian_real_words if word in text_lower)
+        
+        if bad_count > 0:
+            prob_news = 0.1 
+        elif good_count > 0:
+            prob_news = 0.9 
+        else:
+            prob_news = 0.6 
+    else:
+        text_vec = vectorizer.transform([text_input])
+        prob_news = 1.0 - model_news.predict_proba(text_vec)[0][1]
             
         style_score = 0.5
         if text_input:
