@@ -66,7 +66,9 @@ if st.button("Проверить надежность"):
             final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
         else:
             final_score = prob_url
-            
+        garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{6,}', url_input.lower())
+        if garbage_match:
+            final_score = final_score * 0.2
         st.subheader("Результат анализа:")
         
         st.progress(final_score)
