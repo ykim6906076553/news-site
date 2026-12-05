@@ -1,0 +1,71 @@
+import streamlit as st
+import joblib
+import numpy as np
+import re
+from urllib.parse import urlparse
+
+try:
+    model_news = joblib.load('model_news.pkl')
+    vectorizer = joblib.load('vectorizer.pkl')
+    model_url = joblib.load('model_url.pkl')
+except:
+    st.error("Ошибка: Файлы моделей не найдены. Сначала запусти обучение!")
+
+st.set_page_config(page_title="Оценка надежности новостей", page_icon="🕵️‍♂️")
+st.title("🕵️‍♂️ ИИ-Сервис оценки надежности новостного сайта")
+st.write("Введите ссылку на сайт и текст новости, чтобы узнать, можно ли ему доверять.")
+
+url_input = st.text_input("Ссылка на сайт (например, https://reuters.com):")
+text_input = st.text_area("Текст новости (скопируйте заголовок и пару предложений):")
+
+def url_to_numbers(url):
+    parsed = urlparse(str(url))
+    return [
+        len(url), url.count('.'), url.count('/'), url.count('-'),
+        1 if "https" in url else 0,
+        1 if re.match(r"^\d+\.\d+\.\d+\.\d+", parsed.netloc) else 0,
+        1 if any(w in url.lower() for w in ["login", "verify", "update", "secure", "prize"]) else 0
+    ]
+
+if st.button("Проверить надежность"):
+    if not url_input:
+        st.warning("Пожалуйста, введите ссылку на сайт.")
+    else:
+        url_feats = np.array([url_to_numbers(url_input)])
+        prob_url = 1.0 - model_url.predict_proba(url_feats)[0][1]
+        
+        prob_news = 0.5 
+        if text_input:
+            text_vec = vectorizer.transform([text_input])
+            prob_news = 1.0 - model_news.predict_proba(text_vec)[0][1]
+            
+        style_score = 0.5
+        if text_input:
+            if "!!!" in text_input or text_input.isupper():
+                style_score = 0.1 
+            elif any(word in text_input.lower() for word in ["согласно", "сообщает", "reuters"]):
+                style_score = 0.9 
+                
+        if text_input:
+            final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
+        else:
+            final_score = prob_url
+            
+        st.subheader("Результат анализа:")
+        
+        st.progress(final_score)
+        
+        if final_score > 0.6:
+            st.success(f"**Оценка: {final_score:.2f} / 1.0** — Источнику можно доверять.")
+        elif final_score > 0.4:
+            st.warning(f"**Оценка: {final_score:.2f} / 1.0** — Источник требует проверки.")
+        else:
+            st.error(f"**Оценка: {final_score:.2f} / 1.0** — Высокий риск фейка!")
+            
+        with st.expander("Посмотреть детали анализа"):
+            st.write(f"Безопасность ссылки: {prob_url:.2f}")
+            if text_input:
+                st.write(f"Правдивость текста: {prob_news:.2f}")
+                st.write(f"Стиль текста: {style_score:.2f}")
+st.markdown("---")
+st.markdown("👉 **[Нажмите сюда, чтобы открыть приложение в полном окне](https://colab.research.google.com/)**")
