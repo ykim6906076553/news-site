@@ -10,6 +10,7 @@ try:
     model_url = joblib.load('model_url.pkl')
 except:
     st.error("Ошибка: Файлы моделей не найдены. Сначала запусти обучение!")
+    st.stop()
 
 st.set_page_config(page_title="Оценка надежности новостей", page_icon="🕵️‍♂️")
 st.title("🕵️‍♂️ ИИ-Сервис оценки надежности новостного сайта")
