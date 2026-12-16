@@ -83,4 +83,49 @@ if st.button("Проверить надежность"):
             if has_cyrillic:
                 russian_fake_words = ["шок", "срочно", "вы не поверите", "жми", "тайна", "сенсация", "разоблачение"]
                 russian_real_words = ["согласно", "сообщил", "заявил", "официально", "по данным", "мид", "суд", "минздрав"]
-                text_low
+                text_lower = text_input.lower()
+                bad_count = sum(1 for word in russian_fake_words if word in text_lower)
+                good_count = sum(1 for word in russian_real_words if word in text_lower)
+                if bad_count > 0:
+                    prob_news = 0.1
+                elif good_count > 0:
+                    prob_news = 0.9
+                else:
+                    prob_news = 0.6
+            else:
+                text_vec = vectorizer.transform([text_input])
+                prob_news = 1.0 - model_news.predict_proba(text_vec)[0][1]
+        
+        style_score = 0.5
+        if text_input:
+            if "!!!" in text_input or text_input.isupper():
+                style_score = 0.1
+            elif any(word in text_input.lower() for word in ["согласно", "сообщает", "reuters"]):
+                style_score = 0.9
+        
+        if text_input:
+            final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
+        else:
+            final_score = prob_url
+
+        # Защита от мусорных ссылок
+        garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{6,}', url_input.lower())
+        if garbage_match:
+            final_score = final_score * 0.2
+
+        # --- ВЫВОД ---
+        st.subheader("Результат анализа:")
+        st.progress(final_score)
+
+        if final_score > 0.6:
+            st.success(f"**Оценка: {final_score:.2f} / 1.0** — Источнику можно доверять.")
+        elif final_score > 0.4:
+            st.warning(f"**Оценка: {final_score:.2f} / 1.0** — Источник требует проверки.")
+        else:
+            st.error(f"**Оценка: {final_score:.2f} / 1.0** — Высокий риск фейка!")
+
+        with st.expander("Посмотреть детали анализа"):
+            st.write(f"Безопасность ссылки: {prob_url:.2f}")
+            if text_input:
+                st.write(f"Правдивость текста: {prob_news:.2f}")
+                st.write(f"Стиль текста: {style_score:.2f}")
