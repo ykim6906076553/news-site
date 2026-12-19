@@ -15,9 +15,7 @@ st.write("Введите ссылку на сайт и текст новости
 
 @st.cache_resource
 def load_models():
-    """Обучает модели один раз при запуске сайта (кэшируется)"""
     with st.spinner("Загружаем модели... Пожалуйста, подождите 20 секунд."):
-        # Загружаем данные с GitHub (ссылки на raw-файлы)
         news_url = "https://raw.githubusercontent.com/ykim6906076553/news-site/main/Fake_Real_Data.csv"
         urls_url = "https://raw.githubusercontent.com/ykim6906076553/news-site/main/malicious_phish_small.csv"
         
@@ -65,18 +63,18 @@ except Exception as e:
     st.error(f"Критическая ошибка: {e}")
     st.stop()
 
-# --- ПОЛЯ ВВОДА ---
 url_input = st.text_input("Ссылка на сайт (например, https://reuters.com):")
 text_input = st.text_area("Текст новости (скопируйте заголовок и пару предложений):")
 
-# --- ЛОГИКА ПРОВЕРКИ ---
 if st.button("Проверить надежность"):
     if not url_input:
         st.warning("Пожалуйста, введите ссылку на сайт.")
     else:
         url_feats = np.array([url_to_numbers(url_input)])
         prob_url = 1.0 - model_url.predict_proba(url_feats)[0][1]
-        
+        suspicious = [".tk", ".xyz", ".ml", ".ga", ".cf", "free-prize", "winner", "login", "verify"]
+        if any(word in url_input.lower() for word in suspicious):
+            prob_url = 0.1
         prob_news = 0.5
         if text_input:
             has_cyrillic = bool(re.search('[а-яА-Я]', text_input))
@@ -108,12 +106,10 @@ if st.button("Проверить надежность"):
         else:
             final_score = prob_url
 
-        # Защита от мусорных ссылок
         garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{6,}', url_input.lower())
         if garbage_match:
             final_score = final_score * 0.2
 
-        # --- ВЫВОД ---
         st.subheader("Результат анализа:")
         st.progress(final_score)
 
