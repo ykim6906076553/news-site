@@ -109,8 +109,8 @@ if st.button("Проверить надежность"):
             domain_part = url_input.lower().split('/')[0].replace('.', '')
             if sum(1 for c in domain_part if c in 'aeiouyаеёиоуыэюя') < 2:
                 garbage_match = True
-                if garbage_match:
-                    final_score = 0.1
+            if garbage_match:
+                final_score = 0.1
 
         st.subheader("Результат анализа:")
         st.progress(final_score)
