@@ -105,10 +105,12 @@ if st.button("Проверить надежность"):
             final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
         else:
             final_score = prob_url
-
-        garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{6,}', url_input.lower())
-        if garbage_match:
-            final_score = final_score * 0.2
+            garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{4,}', url_input.lower())
+            domain_part = url_input.lower().split('/')[0].replace('.', '')
+            if sum(1 for c in domain_part if c in 'aeiouyаеёиоуыэюя') < 2:
+                garbage_match = True
+                if garbage_match:
+                    final_score = 0.1
 
         st.subheader("Результат анализа:")
         st.progress(final_score)
