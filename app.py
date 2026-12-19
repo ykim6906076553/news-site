@@ -105,12 +105,21 @@ if st.button("Проверить надежность"):
             final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
         else:
             final_score = prob_url
-            garbage_match = re.search(r'[bcdfghjklmnpqrstvwxz]{4,}', url_input.lower())
-            domain_part = url_input.lower().split('/')[0].replace('.', '')
-            if sum(1 for c in domain_part if c in 'aeiouyаеёиоуыэюя') < 2:
-                garbage_match = True
-            if garbage_match:
+            if any(z in url_input.lower() for z in ['.tk', '.xyz', '.ml', '.ga', '.cf']):
                 final_score = 0.1
+            domain_raw = url_input.lower().split('/')[0].replace('http://', '').replace('https://', '').replace('www.', '')
+            domain_core = domain_raw.split('.')[0] if '.' in domain_raw else domain_raw
+            vowels = sum(1 for c in domain_core if c in 'aeiouyаеёиоуыэюя')
+            consonants = sum(1 for c in domain_core if c.isalpha() and c not in 'aeiouyаеёиоуыэюя')
+            total = vowels + consonants
+            has_consonant_cluster = bool(re.search(r'[bcdfghjklmnpqrstvwxz]{5,}', domain_core))
+            high_consonant_ratio = (total > 0) and (consonants / total > 0.7)
+            high_vowel_ratio = (total > 0) and (vowels / total > 0.6)
+            too_long = len(domain_core) > 12 and not any(c.isdigit() or c == '-' for c in domain_core)
+            trusted_domains = ['reuters', 'rbc', 'tass', 'ria', 'lenta', 'kommersant', 'vedomosti', 'bbc', 'cnn', 'nytimes', 'theguardian', 'forbes']
+            is_trusted = any(t in domain_core for t in trusted_domains)
+            if (has_consonant_cluster or high_consonant_ratio or high_vowel_ratio or too_long) and not is_trusted:
+                final_score = 0.15
 
         st.subheader("Результат анализа:")
         st.progress(final_score)
