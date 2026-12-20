@@ -108,7 +108,7 @@ if st.button("Проверить надежность"):
             domain = url_input.lower().replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0]
             domain_name = domain.split(".")[0]
             good_words = ["reuters", "rbc", "tass", "ria", "lenta", "rbc", "bbc", "cnn", "nytimes", "kommersant", "vedomosti", "forbes", "news", "times", "post", "daily", "tv", "ru", "com", "org", "net"]
-            if not any(w in domain for w in good_words) and len(domain_name) > 5:
+            if not any(w in domain_name for w in good_words) and len(domain_name) > 5:
                 final_score = 0.15
             else:
                 vowels = sum(1 for c in domain_name if c in 'aeiouyаеёиоуыэюя')
