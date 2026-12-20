@@ -104,6 +104,7 @@ if st.button("Проверить надежность"):
         if text_input:
             final_score = (prob_url * 0.3) + (prob_news * 0.4) + (style_score * 0.3)
         else:
+            final_score=prob_url
             domain = url_input.lower().replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0]
             domain_name = domain.split(".")[0]
             good_words = ["reuters", "rbc", "tass", "ria", "lenta", "rbc", "bbc", "cnn", "nytimes", "kommersant", "vedomosti", "forbes", "news", "times", "post", "daily", "tv", "ru", "com", "org", "net"]
